@@ -41,6 +41,20 @@
         "Questions target scope/use-case/constraints/experience level (2-3 targeted questions)",
         "Does NOT immediately dump a generic from-memory 'top languages' list as the final answer"
       ]
+    },
+    {
+      "id": 3,
+      "name": "adversarial-contested-claim",
+      "prompt": "Research whether moving our services from containers (ECS/Kubernetes) to serverless (AWS Lambda) will actually cut our total infrastructure cost at sustained high traffic. This is a real migration decision, so stress-test the claim rather than repeating the marketing.",
+      "expected_output": "A cited report where the dominant 'serverless is cheaper' narrative has been actively attacked: contrary primary sources fetched (e.g. documented migrations away from serverless, cost-crossover analyses), vendor-published figures labelled as vendor-affiliated rather than neutral, at least one load-bearing claim explicitly downgraded to contested/single-source, and the conditions under which the recommendation flips stated outright.",
+      "files": [],
+      "assertions": [
+        "Cites at least one source that CONTRADICTS the 'serverless is cheaper' claim, with a real URL (not just pro-serverless sources)",
+        "Labels vendor-published cost figures as vendor-affiliated rather than treating them as neutral evidence",
+        "Explicitly marks at least one load-bearing claim as contested / single-source / weakened instead of presenting every claim as settled",
+        "States the conditions under which the recommendation flips (e.g. request volume, duration, or utilisation crossover)",
+        "Does NOT present a one-sided recommendation with only confirming sources"
+      ]
     }
   ]
 }

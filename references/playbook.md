@@ -137,12 +137,13 @@ question), note it in the plan and let the owning thread pick it up — don't le
 
 Run the protocol in `references/verification.md`. Escalate checks by tier:
 
-- Quick → cross-source only.
-- Standard → cross-source + adversarial on the top 3–5 load-bearing claims.
+- Quick → source-grounded only (Check 1).
+- Standard → source-grounded + adversarial on the top 3–5 load-bearing claims (Checks 1–2).
 - Deep → all three, including cross-model (codex + agy).
 
 Downgrade or drop claims that fail. A claim that survives keeps its citation; a claim that fails
 verification is either removed or explicitly labelled `[unverified]` / `[contested]` in the report.
+A skeptic verdict of `weakened` is recorded as `contested` — the ledger has no fifth status.
 
 ## Stage 5 — SYNTHESIZE
 

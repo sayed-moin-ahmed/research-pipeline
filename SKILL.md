@@ -3,7 +3,7 @@ name: research-pipeline
 description: >-
   Produce a rigorous, verified, fully-cited research report on ANY topic by running a disciplined
   five-stage pipeline: CLARIFY the question, PLAN (an editable research plan), FAN-OUT parallel search
-  subagents, VERIFY every key claim (cross-source + adversarial + cross-model), then SYNTHESIZE a cited
+  subagents, VERIFY every key claim (source-grounded + adversarial + cross-model), then SYNTHESIZE a cited
   report. Use this WHENEVER the user wants real research rather than a quick answer — "research X",
   "do a deep dive on Y", "write me a report / brief / literature review on Z", "compare A vs B and back
   it with sources", "what's the state of the art in …", "investigate …", "find evidence for/against …",
@@ -25,7 +25,7 @@ Research, GPT Researcher) is the same loop. This skill is that loop, made explic
 
 ```
 CLARIFY  →  PLAN (editable)  →  FAN-OUT SEARCH (parallel subagents)
-         →  VERIFY (cross-source · adversarial · cross-model)
+         →  VERIFY (source-grounded · adversarial · cross-model)
          →  SYNTHESIZE (cited report)      [with checkpoint/resume throughout]
 ```
 
@@ -82,7 +82,8 @@ claim | exact supporting passage (quoted) | source URL | source date(s) | indepe
 - **FAN-OUT** populates it — workers don't just return prose, they return ledger rows with the *quoted
   passage* they actually read (not a paraphrase from a search snippet).
 - **VERIFY** works the ledger — the lead agent re-checks that each load-bearing row's passage genuinely
-  supports its claim, and sets `status` (`verified` / `single-source` / `contested` / `unverified`).
+  supports its claim, and sets `status` (`verified` / `single-source` / `contested` / `unverified` —
+  these four only; a skeptic's `weakened` verdict is recorded as `contested`).
   Do not trust a worker's summary of a page for a load-bearing claim; the passage must be there.
 - **SYNTHESIZE** cites *from* the ledger — every inline citation in the report maps to a ledger row.
   A claim with no ledger row does not get a citation; if it's still worth stating, it's marked as your
@@ -115,8 +116,8 @@ over-spending on simple questions is pure waste. Pick a tier in the PLAN stage a
 
 | Tier | Use when | Sub-questions / subagents | Search depth | Verify |
 |---|---|---|---|---|
-| **Quick** | one fact, one comparison, low stakes | 1–2, often no subagents | 3–10 fetches | cross-source only |
-| **Standard** (default) | most reports, briefs, "compare X vs Y" | 3–5 parallel subagents | 10–15 fetches each | cross-source + adversarial on top claims |
+| **Quick** | one fact, one comparison, low stakes | 1–2, often no subagents | 3–10 fetches | source-grounded only |
+| **Standard** (default) | most reports, briefs, "compare X vs Y" | 3–5 parallel subagents | 10–15 fetches each | source-grounded + adversarial on top claims |
 | **Deep** | high-stakes decision, broad landscape, conflicting sources | 6–10+ subagents, may sub-decompose | as needed | all three, incl. cross-model |
 
 When unsure, default to **Standard** and say so. Escalate a tier if verification keeps surfacing

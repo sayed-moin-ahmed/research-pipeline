@@ -26,6 +26,11 @@ Set the ledger `status`: `verified` (≥2 independent sources, passages check ou
 `contested`, or `unverified`. A claim that can't reach at least `single-source` with a real passage does
 not appear as a sourced statement in the report.
 
+These four are the **only** ledger statuses — the skeptic's verdicts (Check 2) map onto them rather than
+adding new ones: `holds` keeps the existing status, `weakened` → **`contested`** (the claim stands but
+carries a stated caveat), `refuted` → the claim is removed or inverted. If you find yourself wanting a
+fifth status, you are recording a *verdict*, not a *status*; put it in the caveat text.
+
 ### What "independent" means (not just "two URLs")
 
 Two links are **not** independent if they trace to the same origin — same wire story, same press
@@ -59,7 +64,9 @@ Return: verdict (holds | weakened | refuted), the strongest counter-evidence (so
 what would have to be true for the original claim to stand.
 ```
 
-- **holds** → keep it. **weakened** → soften wording, note the caveat *on the claim* (not buried later).
+- **holds** → keep it (status unchanged).
+- **weakened** → soften wording and note the caveat *on the claim* (not buried later); set the ledger
+  `status` to `contested` and record the counter-evidence source alongside the supporting one.
 - **refuted** → remove it, or invert it if the counter-evidence is well-sourced.
 
 Deep tier, high stakes: run several skeptics on the same top claim and take the majority.
