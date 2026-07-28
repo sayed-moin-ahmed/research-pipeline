@@ -59,8 +59,12 @@ you can adapt the *how* to the topic instead of following it robotically.
    escalate by stakes. **Source-grounded verification is primary:** for each load-bearing claim, confirm
    you actually fetched the page and that the exact passage in the ledger really supports the claim
    (re-open it if unsure), and require **independent** corroboration (see below). Then, layered on top:
-   **adversarial** (a skeptic subagent tries to *refute* the top claims by finding contrary evidence),
-   and — as an *adjunct, not ground truth* — **cross-model** (route the claim digest through codex + agy).
+   **adversarial** — hostile personas that must go *find* things, not argue: the **Refuter** (contrary
+   evidence), and at Deep/high-stakes also the **Methodologist** (how the evidence was produced) and the
+   **Provenance Auditor** (whether your two sources are really one). Each must return a finding or the
+   claim's most fragile assumption — "nothing to report" means it didn't look hard enough — but only an
+   *evidence-backed* finding may change a ledger `status`.
+   And — as an *adjunct, not ground truth* — **cross-model** (route the claim digest through codex + agy).
    Be honest about what cross-model buys: those models re-read your *digest*, not the live web, so
    agreement is a cheap hallucination-smell / consistency check, **not** independent confirmation — it
    can rubber-stamp a syndicated error. The differentiator of this pipeline is the *layered verification
@@ -83,7 +87,7 @@ claim | exact supporting passage (quoted) | source URL | source date(s) | indepe
   passage* they actually read (not a paraphrase from a search snippet).
 - **VERIFY** works the ledger — the lead agent re-checks that each load-bearing row's passage genuinely
   supports its claim, and sets `status` (`verified` / `single-source` / `contested` / `unverified` —
-  these four only; a skeptic's `weakened` verdict is recorded as `contested`).
+  these four only; an adversarial persona's `weakened` verdict is recorded as `contested`).
   Do not trust a worker's summary of a page for a load-bearing claim; the passage must be there.
 - **SYNTHESIZE** cites *from* the ledger — every inline citation in the report maps to a ledger row.
   A claim with no ledger row does not get a citation; if it's still worth stating, it's marked as your
@@ -117,8 +121,8 @@ over-spending on simple questions is pure waste. Pick a tier in the PLAN stage a
 | Tier | Use when | Sub-questions / subagents | Search depth | Verify |
 |---|---|---|---|---|
 | **Quick** | one fact, one comparison, low stakes | 1–2, often no subagents | 3–10 fetches | source-grounded only |
-| **Standard** (default) | most reports, briefs, "compare X vs Y" | 3–5 parallel subagents | 10–15 fetches each | source-grounded + adversarial on top claims |
-| **Deep** | high-stakes decision, broad landscape, conflicting sources | 6–10+ subagents, may sub-decompose | as needed | all three, incl. cross-model |
+| **Standard** (default) | most reports, briefs, "compare X vs Y" | 3–5 parallel subagents | 10–15 fetches each | source-grounded + **Refuter** persona on top claims |
+| **Deep** | high-stakes decision, broad landscape, conflicting sources | 6–10+ subagents, may sub-decompose | as needed | all three: source-grounded + **full 3-persona panel** (Refuter · Methodologist · Provenance Auditor) + cross-model |
 
 When unsure, default to **Standard** and say so. Escalate a tier if verification keeps surfacing
 contradictions — that's a signal the question is harder than it looked.

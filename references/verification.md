@@ -49,27 +49,91 @@ evidence about the vendor, not a neutral finding).
 fast-moving topics, anchor claims to an explicit **"as of <date>"** and flag stale sources rather than
 blending them.
 
-## Check 2 — Adversarial (Standard tier and up, on top claims)
+## Check 2 — Adversarial personas (Standard tier and up, on top claims)
 
-For the top 3–5 load-bearing claims, dispatch a **skeptic subagent** whose job is to *refute with
-evidence*, not argue rhetorically. A skeptic that only reasons in the abstract is performative; require
-it to go find things:
+*Why personas rather than one generic skeptic:* by this stage you have already read the sources and
+built the ledger, so you share a mental model with the findings you are now checking — the **self-review
+trap**. A single "be skeptical" prompt inherits that model and returns `holds` on everything. Distinct
+personas break it because each has a *different definition of "wrong"*: one hunts contrary facts, one
+attacks how the evidence was produced, one attacks who produced it. Adapted from the `adversarial-reviewer`
+skill (ekreloff, v2.9.0, MIT — `github.com/alirezarezvani/claude-skills`), with its code-review severity
+ladder deliberately **not** ported (see "Mapping persona output" below).
+
+**Tier gate:** Standard → Persona 1 (Refuter) on the top 3–5 load-bearing claims. Deep / high-stakes /
+any claim already `contested` → the full three-persona panel. Deep + high stakes may also run several
+Refuters on the same claim and take the majority.
+
+Every persona must go *find things*. A persona that only reasons in the abstract is performative — its
+output does not touch the ledger.
+
+### Persona 1 — The Refuter ("this claim is false")
 
 ```
 Try to REFUTE this claim: "<claim>" (currently supported by: <quoted passage + source>).
-Search for and FETCH disconfirming evidence: contrary primary sources, methodological flaws in the
-support, missing baselines/controls, more recent data that overturns it, or context that changes its
-meaning. Do not argue from reasoning alone — cite what you found (with URLs and quoted passages).
+Search for and FETCH disconfirming evidence: contrary primary sources, more recent data that overturns
+it, or context that changes its meaning. Do not argue from reasoning alone — cite what you found (with
+URLs and quoted passages).
 Return: verdict (holds | weakened | refuted), the strongest counter-evidence (source + passage), and
 what would have to be true for the original claim to stand.
 ```
 
-- **holds** → keep it (status unchanged).
-- **weakened** → soften wording and note the caveat *on the claim* (not buried later); set the ledger
-  `status` to `contested` and record the counter-evidence source alongside the supporting one.
-- **refuted** → remove it, or invert it if the counter-evidence is well-sourced.
+### Persona 2 — The Methodologist ("the number is real but it doesn't mean what you think")
 
-Deep tier, high stakes: run several skeptics on the same top claim and take the majority.
+Attacks how the evidence was *produced*, not whether a contrary source exists. Read the method section,
+not the abstract or the press release.
+
+```
+Attack the METHOD behind this claim: "<claim>" (support: <quoted passage + source>).
+Open the underlying study/report/filing and check: sample size and selection, baseline or control group,
+what exactly was measured vs. what the claim asserts, the time window (cherry-picked?), absolute vs.
+relative figures, correlation asserted as causation, and whether the population studied matches the
+population the claim generalises to. Use the domain's evidence ladder in `evidence-standards.md`.
+Return: verdict (holds | weakened | refuted) + the specific methodological defect with a quoted passage.
+```
+
+### Persona 3 — The Provenance Auditor ("your two sources are one source")
+
+Attacks *who* produced the evidence and whether the corroboration is real. This persona operates the
+independence rules already defined above in **"What 'independent' means"** and the dates in
+**"Temporal check"** — it does not restate them, it enforces them.
+
+```
+Audit the PROVENANCE of this claim: "<claim>" (support: <sources + passages>).
+Trace every cited source to its canonical origin: same wire story, press release, dataset, author, or
+funder? Count origins, not URLs. Flag vendor/advocacy self-reporting, undisclosed funding, and any
+"corroboration" that is syndication. Check each source's publication date vs. the event/data period the
+claim describes.
+Return: verdict (holds | weakened | refuted), the true independent-origin count, and the collapse chain
+if multiple sources reduce to one.
+```
+
+### Mapping persona output onto the ledger
+
+The ledger still has exactly **four** statuses. Persona output is a *verdict*; this is how verdicts map —
+do not introduce a parallel severity scale:
+
+| Persona result | Ledger effect |
+|---|---|
+| All personas `holds` | `status` unchanged |
+| One persona `weakened`, **evidence-backed** | → `contested`; state the caveat *on the claim*, record the counter-source next to the supporting one |
+| **2+ personas independently flag the same claim** | Re-open the primary source yourself (escalate one tier, once). If it still doesn't resolve → `contested` with the caveat stated inline, or drop the claim |
+| Any persona `refuted` with well-sourced counter-evidence | Remove the claim, or invert it |
+| Finding with **no fetched source + quoted passage** | Does **not** change `status` — see below |
+
+### No free pass — but no manufactured findings either
+
+Each persona **must return something**: a finding, or — if the claim genuinely survives — the single
+**most fragile assumption** it rests on. "Nothing to report" means the persona didn't look hard enough
+and must run again.
+
+That obligation is deliberately **decoupled** from the ledger. Only an **evidence-backed** finding (a
+URL you fetched plus the quoted passage that shows the defect) may mutate `status`. A fragile-assumption
+note carries no source, so it never downgrades a claim — it flows into the report's **confidence &
+caveats** section instead. Conflating the two is how good claims drift to `contested` under a quota.
+
+And do not hedge the findings you *do* have: "this might possibly be slightly outdated" is not a finding.
+"The 41% figure is from a 2021 vendor survey (n=180, self-selected); the claim generalises it to 2026
+enterprise adoption" is.
 
 ## Check 3 — Cross-model (Deep tier, or when the user asks to "revalidate across vendors")
 
@@ -90,9 +154,16 @@ timeout 420 codex exec --skip-git-repo-check "Fact-check this research digest. F
 SUPPORTED / DUBIOUS / WRONG and why; flag anything that smells hallucinated or lacks a credible source.
 Be blunt.\n\n<digest>" </dev/null
 
-timeout 420 agy -p "Fact-check this research digest. For each numbered claim say SUPPORTED / DUBIOUS /
+timeout 420 agy --mode plan --sandbox --dangerously-skip-permissions --print-timeout 6m \
+  -p "Fact-check this research digest. For each numbered claim say SUPPORTED / DUBIOUS /
 WRONG and why; flag anything hallucinated or weakly sourced. Be blunt.\n\n<digest>" </dev/null
 ```
+
+`agy`'s permission flag is **mandatory** — headless agy cannot show a permission prompt, so it
+auto-denies and exits **0 with empty output**. `--print-timeout 6m` is agy's own budget (default 5m)
+firing inside the outer backstop. Note `--mode plan --sandbox` is best-effort containment, **not**
+read-only — under those flags agy will still write files and run local scripts if asked, so keep the
+prompt strictly critique-shaped. Verified 2026-07-28.
 
 - **Environment reality:** these CLIs may be missing, unauthenticated, sandboxed-off, or slow. Cross-model
   is **optional** — if a CLI errors or times out, note it and proceed on Checks 1–2; never let it stall
