@@ -150,20 +150,33 @@ run the two most reliable CLIs **in parallel**, with a timeout, stdin closed, an
 
 ```bash
 # Build a compact numbered claims digest (claim + its source + the quoted passage), then:
-timeout 420 codex exec --skip-git-repo-check "Fact-check this research digest. For each numbered claim say
-SUPPORTED / DUBIOUS / WRONG and why; flag anything that smells hallucinated or lacks a credible source.
-Be blunt.\n\n<digest>" </dev/null
+# Build a compact numbered claims digest (claim + its source + the quoted passage) into $D, then:
+timeout 420 codex exec --skip-git-repo-check --sandbox read-only -o /tmp/rp-codex.md "$D" </dev/null >/dev/null 2>&1
+cat /tmp/rp-codex.md
 
-timeout 420 agy --mode plan --sandbox --dangerously-skip-permissions --print-timeout 6m \
-  -p "Fact-check this research digest. For each numbered claim say SUPPORTED / DUBIOUS /
-WRONG and why; flag anything hallucinated or weakly sourced. Be blunt.\n\n<digest>" </dev/null
+timeout 420 agy --output-format stream-json --print-timeout 6m -p "$D" </dev/null 2>/dev/null \
+  | python3 -c 'import sys,json; print("".join(su.get("text_delta","") for l in sys.stdin for su in [(json.loads(l).get("step_update") or {})] if su.get("step_type")=="agent_response") or "!! EMPTY — treat as FAILURE")'
 ```
 
-`agy`'s permission flag is **mandatory** — headless agy cannot show a permission prompt, so it
-auto-denies and exits **0 with empty output**. `--print-timeout 6m` is agy's own budget (default 5m)
-firing inside the outer backstop. Note `--mode plan --sandbox` is best-effort containment, **not**
-read-only — under those flags agy will still write files and run local scripts if asked, so keep the
-prompt strictly critique-shaped. Verified 2026-07-28.
+**Neither critic needs a permission-skipping flag.** Both run under safe defaults (codex's sandbox
+defaults to read-only; agy's to `request-review`). Two traps, both verified 2026-07-28:
+
+- **agy fails silently.** A tool it cannot get approval for is *soft-denied* — the run "continues, exits 0,
+  and prints a notice to stderr" (Google's headless docs). With `--output-format json` it returned
+  `{"status":"SUCCESS","response":""}` — exit 0 **and** `status: SUCCESS` with an empty body. Neither the
+  exit code nor `status` detects it; only an empty response body does. `--output-format stream-json` emits
+  the answer as `text_delta` events before the doomed tool call. The root cause is a missing allow-rule for
+  whatever interpreter agy's `GEMINI.md` tells it to run each turn — fix that in
+  `~/.gemini/antigravity-cli/settings.json` `permissions.allow` (using the *exact* command string, read off
+  the denied `run_command`) and it becomes reliable; without it, `stream-json` recovered the answer in only
+  4/8 runs. Either way: check for an empty body, retry once, then fall back to codex-only and say so.
+  Cross-model is optional anyway — never let it stall the run. See `triangulate` for the full rationale.
+- **Do not reach for `--dangerously-skip-permissions`** to "fix" that — it approves all tool calls
+  including writes and command execution. `--mode plan`/`--sandbox` are not containment either: Google's
+  docs say sandbox "is an OS containment permission setting, not an execution mode", and plan mode does
+  not block writes (verified — agy wrote a file and ran a script under those flags).
+
+Prefer the `triangulate` skill, which wraps all of this. Full rationale there.
 
 - **Environment reality:** these CLIs may be missing, unauthenticated, sandboxed-off, or slow. Cross-model
   is **optional** — if a CLI errors or times out, note it and proceed on Checks 1–2; never let it stall
