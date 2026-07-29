@@ -1,0 +1,27 @@
+SKILL.md
+  s_7135d75178b793::t_6dae3576e548d7 54-59
+  s_7135d75178b793::t_ac9276a126f229 125-129,134-137
+  s_7135d75178b793::t_4527bce82fcbf3 138
+references/playbook.md
+  s_7135d75178b793::t_7a680efa57f946 115-116,120-122
+  s_7135d75178b793::t_f0113abc27f968 79-88,93-103
+  s_7135d75178b793::t_4d7e1a6c782661 104
+references/verification.md
+  s_7135d75178b793::t_4f23b373a51d6d 122-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "a254e1d4a093cdc04fa05f3516691eaf74f0d6fd",
+  "prompts": {},
+  "sessions": {
+    "s_7135d75178b793": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d3e6ab2c-e22d-4cb8-a729-8405ec382b01",
+        "model": "claude-opus-5"
+      },
+      "human_author": "sayed <sayed.moin.85@gmail.com>"
+    }
+  }
+}
