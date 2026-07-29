@@ -141,6 +141,9 @@ pre-filter, not that verification is redundant.
 - If the user names trusted sources ("only use peer-reviewed / official docs / gov sources") or domains to
   avoid, pass them as `allowed_domains` / `blocked_domains` on every search and record the restriction in
   the plan. Default to reputable primary sources; treat SEO blogspam and content farms as low-confidence.
+- **Only `WebSearch` can enforce that restriction.** `firecrawl search` has no domain flags, so while a
+  restriction is in force, discovery stays on `WebSearch` and firecrawl is used for *fetching* only.
+  Post-filtering firecrawl results by domain is not the same guarantee — label it if you do it.
 - The user may interrupt mid-run to add a source or narrow scope. Treat that as a plan edit: update the
   plan + checkpoint, don't restart threads already completed.
 
@@ -203,7 +206,8 @@ does.
 ## References (read as needed)
 
 - `references/playbook.md` — detailed per-stage procedure, subagent brief, the claim-ledger format,
-  decomposition guidance, and the shared research brief.
+  decomposition guidance, the shared research brief, and the **fetch-tooling ladder** (WebFetch by
+  default → firecrawl for JS/403/PDF/map/crawl, with its credit, concurrency, and domain-flag limits).
 - `references/verification.md` — the source-grounded / adversarial / cross-model protocol, what
   "independent" and temporal dates mean, and the CLI invocations (codex + agy; gemini optional third).
 - `references/evidence-standards.md` — per-domain evidence ladders, high-stakes handling, known limitations.
