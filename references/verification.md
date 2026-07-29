@@ -119,6 +119,13 @@ do not introduce a parallel severity scale:
 | **2+ personas independently flag the same claim** | Re-open the primary source yourself (escalate one tier, once). If it still doesn't resolve → `contested` with the caveat stated inline, or drop the claim |
 | Any persona `refuted` with well-sourced counter-evidence | Remove the claim, or invert it |
 | Finding with **no fetched source + quoted passage** | Does **not** change `status` — see below |
+| **Same persona, worker sweep + lead pass** (`adversarial.by` = `worker` and `lead`) | **One** finding, not two. Does not satisfy the "2+ personas" row above |
+
+**Why that last row exists.** Since stage 3 workers now run the panel on their own rows
+(`playbook.md` → "Shared research brief"), the same Refuter prompt fires twice on one claim — once in the
+worker, once here. That is a repeated measurement, not corroboration: same persona, same definition of
+"wrong", and the worker's run is *not* independent of the findings it chose to report. Count it once. The
+"2+ personas" escalation needs **different personas**, or the same persona on genuinely different sources.
 
 ### No free pass — but no manufactured findings either
 

@@ -51,8 +51,12 @@ you can adapt the *how* to the topic instead of following it robotically.
 3. **FAN-OUT SEARCH** — *Why:* independent sub-questions explored in parallel, each in its own context,
    cover more ground and don't contaminate each other. Decompose into independent threads and dispatch
    **parallel Agent subagents** (one per thread). Each returns structured findings: claim, evidence,
-   source URL, source date, and a confidence note. See `references/playbook.md` for the subagent brief and
-   the fan-out-mechanism decision.
+   source URL, source date, and a confidence note. **Every worker also runs the adversarial panel on its
+   own rows before returning** (Refuter · Methodologist · Provenance Auditor) — the cheapest place to stop
+   junk is at the point of entry to the ledger. That self-sweep may only *lower* confidence, never promote a
+   `status`, and never substitutes for Stage 4: a worker attacking its own claim is correlated by
+   construction. See `references/playbook.md` for the subagent brief, the sweep's three rules, and the
+   fan-out-mechanism decision.
 
 4. **VERIFY** — *Why:* a single source can be wrong, outdated, or fabricated, and any single model
    (including you) hallucinates. This stage is what separates research from a summary. The checks
@@ -118,14 +122,19 @@ load-bearing claim is either verified or explicitly flagged** (`single-source` /
 Borrowed from Anthropic's finding that token spend is the dominant driver of research quality, but that
 over-spending on simple questions is pure waste. Pick a tier in the PLAN stage and state it:
 
-| Tier | Use when | Sub-questions / subagents | Search depth | Verify |
-|---|---|---|---|---|
-| **Quick** | one fact, one comparison, low stakes | 1–2, often no subagents | 3–10 fetches | source-grounded only |
-| **Standard** (default) | most reports, briefs, "compare X vs Y" | 3–5 parallel subagents | 10–15 fetches each | source-grounded + **Refuter** persona on top claims |
-| **Deep** | high-stakes decision, broad landscape, conflicting sources | 6–10+ subagents, may sub-decompose | as needed | all three: source-grounded + **full 3-persona panel** (Refuter · Methodologist · Provenance Auditor) + cross-model |
+| Tier | Use when | Sub-questions / subagents | Search depth | Worker self-sweep (stage 3) | Verify (stage 4, by the lead) |
+|---|---|---|---|---|---|
+| **Quick** | one fact, one comparison, low stakes | 1–2, often no subagents | 3–10 fetches | none — no workers to sweep | source-grounded only |
+| **Standard** (default) | most reports, briefs, "compare X vs Y" | 3–5 parallel subagents | 10–15 fetches each | **Refuter** in every worker | source-grounded + **Refuter** on top claims |
+| **Deep** | high-stakes decision, broad landscape, conflicting sources | 6–10+ subagents, may sub-decompose | as needed | **all three personas** in every worker | all three: source-grounded + **full 3-persona panel** (Refuter · Methodologist · Provenance Auditor) + cross-model |
 
 When unsure, default to **Standard** and say so. Escalate a tier if verification keeps surfacing
 contradictions — that's a signal the question is harder than it looked.
+
+**The self-sweep does not buy a discount on stage 4** — the two columns are deliberately not exclusive. A
+worker's sweep is same-context and same-persona as its own findings; the lead's pass is what supplies
+independence. If the sweep is making stage 4 find nothing new, that is a signal the *sweep* is working as a
+pre-filter, not that verification is redundant.
 
 ## Trusted-site restriction & interrupt
 

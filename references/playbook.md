@@ -76,9 +76,31 @@ Return CLAIM-LEDGER ROWS, most-load-bearing first — one row per claim:
   dates: pub=<...>; data/event period=<...>; retrieved=<today>
   independence: <who produced this info; note if it's a vendor/funded/syndicated source>
   confidence: <high|medium|low> + why
+Before returning, run YOUR OWN rows through the adversarial panel and record the result per row:
+- REFUTER: run one more search aimed at evidence that CONTRADICTS the claim. Report what you found.
+- METHODOLOGIST: how was this evidence produced (sample, method, funding, date)? What would that
+  method structurally fail to show?
+- PROVENANCE AUDITOR: are any two of your sources actually one — syndication, a shared press release,
+  the same author or funder wearing two hats?
+Each persona must return a finding or the claim's most fragile assumption; "nothing to report" means it
+did not look. Only an EVIDENCE-BACKED finding may lower your confidence — a bare doubt is recorded as
+UNSUPPORTED and changes nothing. Add one line to every row:
+  adversarial: refuter=<finding|UNSUPPORTED>; method=<...>; provenance=<...>
 Flag explicitly: claims you could NOT verify; where sources disagree; and the difference between
 "not found in what I searched" and "does not exist". Do not write a report — just the ledger rows.
 ```
+
+**The worker sweep is a pre-filter, not verification — three rules keep it from impersonating one.** A
+worker adversarialising its own findings is correlated by construction: it re-attacks the claim it just
+chose to report, using the searches it already ran. So:
+
+1. **It can only lower confidence or add caveats — never raise `status`.** Promotion to `verified` stays
+   with the lead in VERIFY, against the independence rules in `verification.md`.
+2. **The echo rule.** If the worker's Refuter and the lead's Refuter land the same objection, that is **one**
+   adversarial finding, not corroboration — same persona, same prompt. Independent corroboration requires
+   *different* sources: a different persona, a different thread, or a genuinely separate source.
+3. **A clean self-sweep does not skip VERIFY.** Load-bearing rows still get the lead's pass. The sweep's
+   real job is keeping junk out of the ledger, which is cheapest at the point of entry.
 
 Merge all workers' rows into the run's `ledger.json` (schema in the next section). Save each thread's raw
 notes to `findings/<thread>.md`, mark the thread `done` in the checkpoint, and note any re-scoping a
@@ -90,11 +112,14 @@ worker surfaced.
 [
   {"id": 1, "claim": "...", "passage": "exact quote", "url": "https://...",
    "dates": {"pub": "2025-03", "period": "2024", "retrieved": "2026-07-22"},
-   "independence": "vendor benchmark (StarRocks)", "confidence": "medium", "status": "single-source"}
+   "independence": "vendor benchmark (StarRocks)", "confidence": "medium", "status": "single-source",
+   "adversarial": {"refuter": "…|UNSUPPORTED", "method": "…", "provenance": "…", "by": "worker"}}
 ]
 ```
 
-`status` starts as the worker's estimate and is finalized in VERIFY. `verify_citations.py` reads this file
+`adversarial.by` records **who** ran the sweep (`worker` or `lead`) — that field is what makes the echo
+rule enforceable: two objections with the same persona key and different `by` values are one finding, not
+two. `status` starts as the worker's estimate and is finalized in VERIFY. `verify_citations.py` reads this file
 to check the report cites only real ledger rows with non-empty passages.
 
 ### Specialized search tools (domain shortcuts)
