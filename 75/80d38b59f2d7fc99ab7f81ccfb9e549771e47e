@@ -1,0 +1,31 @@
+SKILL.md
+  s_5391bd7fc89740::t_d2dd1e3bf064ee 144-146
+  s_5391bd7fc89740::t_458f4e1a247587 209-210
+references/playbook.md
+  s_5391bd7fc89740::t_158d99dd44f92e 131,136-139
+  s_5391bd7fc89740::t_9a0c93eda3f177 41-50
+  s_5391bd7fc89740::t_a1d2703d1b00ce 77-81
+  s_5391bd7fc89740::t_10248f56b4f73d 170-175
+  s_5391bd7fc89740::t_5eb01b0ccb9531 180-181
+  s_5391bd7fc89740::t_36d8635f46d65d 222-224
+  s_5391bd7fc89740::t_004c639f9b4be9 146-169,176-179,182
+  s_5391bd7fc89740::t_b6386dfca8a4d3 210-214
+  s_5391bd7fc89740::t_4381e233c37fb5 192-196,201-209
+  s_5391bd7fc89740::t_b740e27ca64c76 140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "7580d38b59f2d7fc99ab7f81ccfb9e549771e47e",
+  "prompts": {},
+  "sessions": {
+    "s_5391bd7fc89740": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad8ea6c8-3c30-47e3-8892-ca682693eb95",
+        "model": "claude-opus-5"
+      },
+      "human_author": "sayed <sayed.moin.85@gmail.com>"
+    }
+  }
+}
