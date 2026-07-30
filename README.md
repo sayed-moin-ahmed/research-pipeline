@@ -35,6 +35,18 @@ Every serious research system (Anthropic's multi-agent Research, Google Deep Res
 
 Copy the `research-pipeline/` directory into `~/.claude/skills/`, or install the packaged `.skill` file.
 
+### Optional: firecrawl escalation
+
+The fetch ladder uses `WebSearch`/`WebFetch` by default and escalates to the [Firecrawl CLI](https://docs.firecrawl.dev/sdks/cli) for what those cannot do (JS-rendered pages, 403/429, PDFs, site mapping). Nothing breaks without it — a worker that can't reach firecrawl falls back and flags the path, same graceful degradation as the cross-model CLIs.
+
+To enable it: install and authenticate the CLI (`npx -y firecrawl-cli init --browser`, verify with `firecrawl --status`), then allow it in `~/.claude/settings.json` so fan-out workers don't stall on a permission prompt mid-run:
+
+```json
+{ "permissions": { "allow": ["Bash(firecrawl:*)"] } }
+```
+
+Narrow the rule to `Bash(firecrawl scrape:*)` / `Bash(firecrawl parse:*)` if you'd rather not pre-approve credit-heavy `crawl` or the cookie-persisting `--profile`. See `references/playbook.md` → "Fetch tooling" for the per-situation commands and the credit/concurrency/domain-flag limits.
+
 ## Provenance
 
 Designed and hardened with cross-vendor review (codex + agy) on both the design and actual output reports.
