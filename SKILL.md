@@ -40,10 +40,14 @@ you can adapt the *how* to the topic instead of following it robotically.
    interrogate the user for its own sake.
 
 2. **PLAN (editable)** — *Why:* letting the user correct course *before* you spend tokens is far cheaper
-   than after. Produce a short plan: the sub-questions you'll chase, source types, the **effort tier**
-   (see below), trusted/blocked domains, and the output format. Present it and invite edits. Under a
-   "just go" instruction, still show the plan in ~6 lines, then proceed unless told otherwise — the plan
-   is also your checkpoint seed. *Keep the gate light:* a plan the user can't meaningfully judge is
+   than after. **First, ASK the user which tier to run** — use `AskUserQuestion` with the three tiers
+   (1 Shallow/Quick · 2 Standard · 3 Deep), stating for each the agent/subagent count and verification
+   depth from the effort table, and recommend one. Skip the question only when the user already named a
+   tier in their request, or when they genuinely cannot respond (headless/cron run) — then default to
+   **Standard** and say so in the plan. Then produce a short plan: the sub-questions you'll chase, source
+   types, the chosen **effort tier**, trusted/blocked domains, and the output format. Present it and
+   invite edits. Under a "just go" instruction, still show the plan in ~6 lines, then proceed unless told
+   otherwise — the plan is also your checkpoint seed. *Keep the gate light:* a plan the user can't meaningfully judge is
    friction, not safety. For exploratory topics where you don't yet know the right sub-questions, run a
    quick preliminary search first and present a plan **enriched with those initial findings** rather than
    a cold guess — progressive disclosure beats a blind upfront questionnaire.
@@ -120,7 +124,10 @@ load-bearing claim is either verified or explicitly flagged** (`single-source` /
 ## Effort scaling — match cost to the question
 
 Borrowed from Anthropic's finding that token spend is the dominant driver of research quality, but that
-over-spending on simple questions is pure waste. Pick a tier in the PLAN stage and state it:
+over-spending on simple questions is pure waste. The tier is the user's call: ask in the PLAN stage
+(see stage 2 — `AskUserQuestion`, recommend a tier, agent counts stated per option) and record the
+answer in the plan and checkpoint. Only default (to Standard, stated explicitly) when the user named a
+tier already or cannot respond:
 
 | Tier | Use when | Sub-questions / subagents | Search depth | Worker self-sweep (stage 3) | Verify (stage 4, by the lead) |
 |---|---|---|---|---|---|
