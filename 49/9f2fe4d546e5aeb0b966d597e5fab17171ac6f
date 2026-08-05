@@ -1,0 +1,21 @@
+SKILL.md
+  s_e566c6d4b1276c::t_4ea6544fc598f3 53-57
+references/playbook.md
+  s_e566c6d4b1276c::t_cfee66a0a19d40 35-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "499f2fe4d546e5aeb0b966d597e5fab17171ac6f",
+  "prompts": {},
+  "sessions": {
+    "s_e566c6d4b1276c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0979128f-f39d-4b0b-86a6-ba8a34039273",
+        "model": "claude-fable-5"
+      },
+      "human_author": "sayed <sayed.moin.85@gmail.com>"
+    }
+  }
+}
