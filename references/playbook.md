@@ -32,6 +32,12 @@ Source strategy: <primary sources / official docs / papers / news>; allowed=<...
 Output: <report format + length>; visual? <yes/no>
 ```
 
+If the topic concerns a product, policy, market, or population, add two more template lines —
+`Entities/stakeholders:` (the actors and entities the question touches, one line) and
+`Affected groups:` (who is impacted differently: regions, languages, accessibility, privacy).
+Threads and verification targets must cover what these lines name — a group listed but never
+researched is a coverage gap. Omit both lines for purely technical or factual questions.
+
 Make threads **independent** — each should be answerable without waiting on another, so they parallelize
 cleanly. If two threads overlap heavily, merge them. If a thread is really several questions, note that it
 may sub-decompose in the Deep tier.

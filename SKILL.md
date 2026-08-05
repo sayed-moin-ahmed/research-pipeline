@@ -50,7 +50,11 @@ you can adapt the *how* to the topic instead of following it robotically.
    otherwise — the plan is also your checkpoint seed. *Keep the gate light:* a plan the user can't meaningfully judge is
    friction, not safety. For exploratory topics where you don't yet know the right sub-questions, run a
    quick preliminary search first and present a plan **enriched with those initial findings** rather than
-   a cold guess — progressive disclosure beats a blind upfront questionnaire.
+   a cold guess — progressive disclosure beats a blind upfront questionnaire. If the topic concerns a
+   product, policy, market, or population (rather than a purely technical or factual question), the plan
+   also carries an **entity/stakeholder map** (the actors and entities the question touches and how they
+   relate) and an **affected-groups lens** (who is impacted differently — regions, languages,
+   accessibility, privacy) — these become sub-questions and verification targets, not decoration.
 
 3. **FAN-OUT SEARCH** — *Why:* independent sub-questions explored in parallel, each in its own context,
    cover more ground and don't contaminate each other. Decompose into independent threads and dispatch
