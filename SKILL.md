@@ -112,6 +112,26 @@ you read, and `scripts/verify_citations.py` mechanically checks that report ↔ 
 (every inline citation resolves to a ledger row with a non-empty passage). See `references/playbook.md`
 for the ledger format and `references/verification.md` for what "independent" and "supports" mean.
 
+## The knowledge loop — when the user needs reusable knowledge, not just a report
+
+For a complex problem, wrap the stages in **AMPLIFY → DISTILL → VALIDATE → REFINE → ITERATE**. It runs
+after VERIFY and before SYNTHESIZE. On at **Deep** (max 3 rounds), one round at Standard if the user wants
+decisions, rules, or an architecture, off at Quick; always on when the user asks for it. Read
+`references/knowledge-loop.md` before running it.
+
+- **AMPLIFY** — PLAN + FAN-OUT, covering first principles, evidence, alternatives, edge cases, trade-offs.
+- **DISTILL** — compress verified or flagged ledger rows into `knowledge.md`: concepts, decisions, rules,
+  architecture, dependencies, open gaps, and what was dropped on purpose.
+- **VALIDATE** — a *fresh-context* subagent compares `knowledge.md` with the ledger for missing
+  information, unsupported assumptions, lost nuance, and contradictions. Stage 4 checks that claims are
+  true; this checks that compressing them did no damage.
+- **REFINE** — fix the entries; anything needing new evidence becomes an open gap.
+- **ITERATE** — the refined file seeds the next round, which researches only the open gaps. Stop when it
+  is clean, when a round changes nothing important, or at the cap — and say which.
+
+**No neuralese:** everything passed between stages, agents, or rounds is written in plain, readable
+language — no hidden state, no private shorthand. A validator cannot challenge what it cannot read.
+
 ## Stop conditions — know when you're done (or stuck)
 
 Research can loop forever; a disciplined run knows when to stop. Stop and write the report when **every
@@ -221,6 +241,8 @@ does.
   default → firecrawl for JS/403/PDF/map/crawl, with its credit, concurrency, and domain-flag limits).
 - `references/verification.md` — the source-grounded / adversarial / cross-model protocol, what
   "independent" and temporal dates mean, and the CLI invocations (codex + agy; gemini optional third).
+- `references/knowledge-loop.md` — the amplify → distill → validate → refine → iterate loop: the
+  `knowledge.md` format, validator brief, no-neuralese rule, and exit conditions.
 - `references/evidence-standards.md` — per-domain evidence ladders, high-stakes handling, known limitations.
 - `references/report-template.md` — the required report structure with a worked example.
 - `scripts/verify_citations.py` — mechanical report ↔ ledger consistency check (run before you ship).

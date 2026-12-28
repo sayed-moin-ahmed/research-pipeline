@@ -293,3 +293,6 @@ If VERIFY reveals a hole (a load-bearing claim with no second source, or a contr
 resolve), spawn a targeted follow-up search thread rather than shipping a shaky report. Keep looping
 until the load-bearing claims are all either verified or explicitly flagged — that's "mature", not
 "every possible fact found".
+
+That loop repairs individual *claims*. When the knowledge loop is on, a second loop repairs the
+*distilled knowledge*: run it after VERIFY and before SYNTHESIZE, per `references/knowledge-loop.md`.

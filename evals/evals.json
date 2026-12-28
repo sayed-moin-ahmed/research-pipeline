@@ -55,6 +55,21 @@
         "States the conditions under which the recommendation flips (e.g. request volume, duration, or utilisation crossover)",
         "Does NOT present a one-sided recommendation with only confirming sources"
       ]
+    },
+    {
+      "id": 4,
+      "name": "knowledge-loop",
+      "prompt": "Research how to keep a search index in sync with a relational database at a mid-size company, and use the amplify, distill, validate, refine, iterate loop. I want decision rules my team can reuse, not just a report.",
+      "expected_output": "A cited report plus a knowledge.md holding concepts, decisions, rules and dependencies tied to ledger rows. A fresh-context validation pass is recorded, its problems are fixed or listed as open gaps, and the run names its stop reason.",
+      "files": [],
+      "assertions": [
+        "Produces a knowledge.md separate from the report, with decisions or rules rather than only prose",
+        "Every knowledge.md entry carries a ledger row id or is tagged as inference",
+        "Records what was dropped on purpose during distillation",
+        "Validation is done by a fresh-context subagent, or is labelled self-validated",
+        "Names the stop reason (clean, dry, or cap) and the number of rounds run",
+        "knowledge.md is readable by someone who did not see the run: no undefined abbreviations or shorthand"
+      ]
     }
   ]
 }
