@@ -44,6 +44,7 @@ VALUES = {  # code -> {short: full}; used only on an exact match
 for _code in ("xr", "xm", "xp"):
     VALUES[_code] = {"u": "UNSUPPORTED"}
 REQUIRED = ("claim", "passage", "url")
+WORKER_STATUS = (None, "single-source", "contested", "unverified")  # allowlist: promotion is the lead's
 
 LEGEND = """\
 Return your rows as NZ1 notes, not prose. First line: NZ1. Then one "<code> <value>" per line.
@@ -52,8 +53,11 @@ C1 S1       a claim from source S1; put its own fields under it
 t claim, one sentence | q exact quote from the page | i who produced it (vendor/funded/syndicated?)
 dp published | dd data period | dr retrieved | c confidence: ~h ~m ~l, or words if you need a reason
 s status: ~1 single-source ~x contested ~u unverified (only the lead may set verified)
-f fetched by: ~w webfetch ~fs firecrawl-scrape ~fp firecrawl-parse ~rp read-paper ~a abstract-only
-xr refuter | xm methodologist | xp provenance auditor: the finding, or ~u for UNSUPPORTED | xb ~w
+f fetched by: ~w webfetch ~fs firecrawl-scrape ~fp firecrawl-parse ~rp read-paper ~a abstract-only,
+  or the tool's name in words (curl)
+xr refuter | xm methodologist | xp provenance auditor: your own sweep of this claim. Write the finding, or
+  what you checked if nothing contradicts it. ~u here means UNSUPPORTED: a doubt with no evidence
+Undated living docs: leave dp out, add +version "<version>". Two versions of one page are one source.
 +name <json>  any other field
 Compress the labels, never the content: t, q, i and x* stay full plain sentences. Keep q verbatim, on one
 line; write a line break as \\n and a backslash as \\\\. Invent no new codes.
@@ -68,7 +72,7 @@ t Index rebuilds took 4 hours at 2 TB.
 q A full rebuild of the 2 TB index completed in 4 hours.
 c ~m
 s ~1
-xr ~u"""
+xr Searched for faster rebuild figures at this size; found none."""
 
 
 class NoteError(ValueError):
@@ -210,11 +214,16 @@ def merge(existing, files):
     added = skipped = 0
     for name, text in files:
         for index, row in enumerate(decode(text, name), 1):
-            missing = [k for k in REQUIRED if not str(row.get(k) or "").strip()]
+            missing = [k for k in REQUIRED if not isinstance(row.get(k), str) or not row[k].strip()]
             if missing:
-                raise NoteError(f"{name}: claim {index} has no {', '.join(missing)}")
-            if row.get("status") == "verified":
-                raise NoteError(f"{name}: claim {index} is marked verified; only the lead may do that")
+                raise NoteError(f"{name}: claim {index} has no text for {', '.join(missing)}")
+            if row.get("status") not in WORKER_STATUS:
+                raise NoteError(f"{name}: claim {index} has status {row['status']!r}; a worker may only use "
+                                "single-source, contested or unverified")
+            sweep = row.setdefault("adversarial", {})
+            if not isinstance(sweep, dict) or sweep.get("by", "worker") != "worker":
+                raise NoteError(f"{name}: claim {index} claims its sweep was not run by the worker")
+            sweep["by"] = "worker"  # known from where the notes came from, not from what they say
             if (row["url"], row["claim"]) in seen:
                 skipped += 1
                 continue

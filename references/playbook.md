@@ -127,7 +127,8 @@ python3 <skill-dir>/scripts/neuralese.py decode <rundir>/findings/*.nz --into <r
 ```
 
 - **What it buys:** the lead does not retype rows into JSON, and bad rows are stopped at the door. `decode`
-  rejects a row with no claim, passage, or URL, and a worker row marked `verified`. It never moves an
+  rejects a row with no claim, passage, or URL, and any worker status except `single-source`, `contested`,
+  or `unverified`. It stamps `adversarial.by: worker` itself and rejects `lead`. It never moves an
   existing row id, and it skips a row whose URL and claim are already in the ledger.
 - **What it does not buy:** much smaller text. Over 18 past ledgers (1,417 rows) the notes were about 2%
   smaller than plain labels, by a non-Claude tokenizer. Do not shorten quotes or claims to chase more.

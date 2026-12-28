@@ -45,8 +45,15 @@ class Merge(unittest.TestCase):
         merged, added, skipped = nz.merge([ROW], [("a", note()), ("b", fresh)])
         self.assertEqual((added, skipped, [r["id"] for r in merged]), (1, 1, [7, 8]))
 
+    def test_origin_is_stamped(self):
+        self.assertEqual(nz.merge([], [("w", note())])[0][0]["adversarial"], {"by": "worker"})
+
     def test_bad_notes_are_rejected(self):
-        bad = {"worker verified": note(status="~v"), "unknown code": note("zz hi"),
+        bad = {"worker verified": note(status="~v"), "case dodge": note(status="Verified"),
+               "space dodge": note(status="verified "), "json dodge": note('+status ["verified"]'),
+               "override dodge": note('+status "verified"'), "posing as lead": note("xb ~l"),
+               "sweep not a dict": note('+adversarial "lead"'), "list as url": note('+url ["x"]'),
+               "unknown code": note("zz hi"),
                "unknown value": note("c ~q"), "repeated field": note("t again"),
                "bad json": note("+k {"), "no header": note()[4:],
                "undefined source": note().replace("C1 S1", "C1 S9"),
