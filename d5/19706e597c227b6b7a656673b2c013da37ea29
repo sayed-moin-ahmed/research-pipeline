@@ -1,0 +1,28 @@
+README.md
+  h_71797ea7d7057e 25
+SKILL.md
+  h_71797ea7d7057e 112-113,254-255
+references/evidence-standards.md
+  h_71797ea7d7057e 40-41
+references/playbook.md
+  h_71797ea7d7057e 137-138,179-196
+scripts/neuralese.py
+  h_71797ea7d7057e 54,61,147-151,155-157
+scripts/test_neuralese.py
+  h_71797ea7d7057e 51-57,61-63
+scripts/test_verify_citations.py
+  h_71797ea7d7057e 1-81
+scripts/verify_citations.py
+  h_71797ea7d7057e 12-14,18,22-23,25,28,30,32,34,36-37,40-42,51-53,74-197,202,208-209,211-212,217,219,221,223,231,233,236-245,251,253-256,262-263
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d519706e597c227b6b7a656673b2c013da37ea29",
+  "prompts": {},
+  "humans": {
+    "h_71797ea7d7057e": {
+      "author": "sayed <sayed.moin.85@gmail.com>"
+    }
+  }
+}
