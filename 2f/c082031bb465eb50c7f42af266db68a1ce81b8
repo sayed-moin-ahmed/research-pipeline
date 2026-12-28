@@ -1,0 +1,26 @@
+SKILL.md
+  s_f770e4996e08bf::t_13701b8a0e341a 115-134
+  s_f770e4996e08bf::t_94865c51d1e0ac 244-245
+references/playbook.md
+  s_f770e4996e08bf::t_e680cdfc86be00 296-298
+references/knowledge-loop.md
+  s_f770e4996e08bf::t_a30e42c0d7c7df 1-126
+evals/evals.json
+  s_f770e4996e08bf::t_6f16280f629dca 58-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2fc082031bb465eb50c7f42af266db68a1ce81b8",
+  "prompts": {},
+  "sessions": {
+    "s_f770e4996e08bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7bb9d5b5-738d-4d5e-89c4-a34988916943",
+        "model": "unknown"
+      },
+      "human_author": "sayed <sayed.moin.85@gmail.com>"
+    }
+  }
+}
