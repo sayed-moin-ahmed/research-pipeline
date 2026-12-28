@@ -76,8 +76,8 @@ you can adapt the *how* to the topic instead of following it robotically.
    **Provenance Auditor** (whether your two sources are really one). Each must return a finding or the
    claim's most fragile assumption — "nothing to report" means it didn't look hard enough — but only an
    *evidence-backed* finding may change a ledger `status`.
-   And — as an *adjunct, not ground truth* — **cross-model** (route the claim digest through codex + agy).
-   Be honest about what cross-model buys: those models re-read your *digest*, not the live web, so
+   And — as an *adjunct, not ground truth* — **cross-model** (route the claim digest through codex; never agy).
+   Be honest about what cross-model buys: that model re-reads your *digest*, not the live web, so
    agreement is a cheap hallucination-smell / consistency check, **not** independent confirmation — it
    can rubber-stamp a syndicated error. The differentiator of this pipeline is the *layered verification
    discipline*, not cross-model alone. Full protocol in `references/verification.md`.
@@ -243,7 +243,7 @@ does.
   decomposition guidance, the shared research brief, and the **fetch-tooling ladder** (WebFetch by
   default → firecrawl for JS/403/PDF/map/crawl, with its credit, concurrency, and domain-flag limits).
 - `references/verification.md` — the source-grounded / adversarial / cross-model protocol, what
-  "independent" and temporal dates mean, and the CLI invocations (codex + agy; gemini optional third).
+  "independent" and temporal dates mean, and the CLI invocation (codex only; never agy).
 - `references/knowledge-loop.md` — the amplify → distill → validate → refine → iterate loop: the
   `knowledge.md` format, validator brief, no-neuralese rule, and exit conditions.
 - `references/evidence-standards.md` — per-domain evidence ladders, high-stakes handling, known limitations.

@@ -233,7 +233,7 @@ Lessons that changed row confidence in a real Deep run; try these before burning
   Snowflake-decode: `(id >> 22) + 1288834974657` = ms epoch — gives a hard timestamp for date claims.
 - **YouTube talks**: `yt-dlp --skip-download --write-auto-subs --sub-lang en --sub-format vtt <url>` —
   label quotes as auto-caption transcript, not verbatim speech.
-- **Cross-model critics vs fresh docs**: when codex/agy flags a grep-verified passage from a *current*
+- **Cross-model critics vs fresh docs**: when codex flags a grep-verified passage from a *current*
   vendor doc as hallucinated, suspect critic training-data staleness — the fetched source wins
   (verification.md rule); record the conflict instead of dropping the claim.
 
@@ -297,7 +297,7 @@ Run the protocol in `references/verification.md`. Escalate checks by tier:
 
 - Quick → source-grounded only (Check 1).
 - Standard → source-grounded + adversarial on the top 3–5 load-bearing claims (Checks 1–2).
-- Deep → all three, including cross-model (codex + agy).
+- Deep → all three, including cross-model (codex only; never agy).
 
 Downgrade or drop claims that fail. A claim that survives keeps its citation; a claim that fails
 verification is either removed or explicitly labelled `[unverified]` / `[contested]` in the report.

@@ -152,49 +152,27 @@ true". If your Stage-3 digest carried a syndicated error in, cross-model will ha
 It is a cheap hallucination-smell check layered on top of real source-grounded verification — never a
 substitute for it.
 
-Prefer the `triangulate` skill if available (it wraps this and reconciles via `advisor()`). Otherwise
-run the two most reliable CLIs **in parallel**, with a timeout, stdin closed, and graceful fallback:
+Run **codex** as the only outside critic, with a timeout, stdin closed, and graceful fallback:
 
 ```bash
-# Build a compact numbered claims digest (claim + its source + the quoted passage), then:
 # Build a compact numbered claims digest (claim + its source + the quoted passage) into $D, then:
 timeout 420 codex exec --skip-git-repo-check --sandbox read-only -o /tmp/rp-codex.md "$D" </dev/null >/dev/null 2>&1
 cat /tmp/rp-codex.md
-
-timeout 420 agy --output-format stream-json --print-timeout 6m -p "$D" </dev/null 2>/dev/null \
-  | python3 -c 'import sys,json; print("".join(su.get("text_delta","") for l in sys.stdin for su in [(json.loads(l).get("step_update") or {})] if su.get("step_type")=="agent_response") or "!! EMPTY — treat as FAILURE")'
 ```
 
-**Neither critic needs a permission-skipping flag.** Both run under safe defaults (codex's sandbox
-defaults to read-only; agy's to `request-review`). Two traps, both verified 2026-07-28:
+**Do not use agy (Antigravity) in research runs** — user decision, 2026-12-28. That also rules out the
+`triangulate` skill inside this pipeline, because it calls agy. Do not swap in `gemini` for it either.
 
-- **agy fails silently.** A tool it cannot get approval for is *soft-denied* — the run "continues, exits 0,
-  and prints a notice to stderr" (Google's headless docs). With `--output-format json` it returned
-  `{"status":"SUCCESS","response":""}` — exit 0 **and** `status: SUCCESS` with an empty body. Neither the
-  exit code nor `status` detects it; only an empty response body does. `--output-format stream-json` emits
-  the answer as `text_delta` events before the doomed tool call. The root cause is a missing allow-rule for
-  whatever interpreter agy's `GEMINI.md` tells it to run each turn — fix that in
-  `~/.gemini/antigravity-cli/settings.json` `permissions.allow` (using the *exact* command string, read off
-  the denied `run_command`) and it becomes reliable; without it, `stream-json` recovered the answer in only
-  4/8 runs. Either way: check for an empty body, retry once, then fall back to codex-only and say so.
-  Cross-model is optional anyway — never let it stall the run. See `triangulate` for the full rationale.
-- **Do not reach for `--dangerously-skip-permissions`** to "fix" that — it approves all tool calls
-  including writes and command execution. `--mode plan`/`--sandbox` are not containment either: Google's
-  docs say sandbox "is an OS containment permission setting, not an execution mode", and plan mode does
-  not block writes (verified — agy wrote a file and ran a script under those flags).
+codex needs no permission-skipping flag: its sandbox defaults to read-only.
 
-Prefer the `triangulate` skill, which wraps all of this. Full rationale there.
-
-- **Environment reality:** these CLIs may be missing, unauthenticated, sandboxed-off, or slow. Cross-model
-  is **optional** — if a CLI errors or times out, note it and proceed on Checks 1–2; never let it stall
-  the run. `gemini` is a nice-to-have third opinion but its free tier has failed with quota errors — do
-  not depend on it. Two vendors (codex + agy) is plenty.
+- **Environment reality:** the CLI may be missing, unauthenticated, sandboxed-off, or slow. Cross-model
+  is **optional** — if codex errors, times out, or returns an empty body, note it and proceed on
+  Checks 1–2; never let it stall the run. Empty output is a failure, never an endorsement.
 - **Privacy:** the digest leaves the session for another provider. Don't send private/sensitive material
   through cross-model without the user's ok.
-- **Reconcile:** flagged DUBIOUS/WRONG by **both** vendors → high priority, re-verify against sources or
-  drop. Flagged by **one** → low-confidence, sanity-check yourself. If a vendor contradicts your fetched
-  primary source, **the source wins** — the model may be running on stale training data. Surface the
-  conflict; don't silently flip.
+- **Reconcile:** a codex DUBIOUS/WRONG flag is one opinion — check it against the source yourself before
+  changing anything. If codex contradicts your fetched primary source, **the source wins** — the model may
+  be running on stale training data. Surface the conflict; don't silently flip.
 
 ## Output of verification
 
