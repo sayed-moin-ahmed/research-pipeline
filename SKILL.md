@@ -129,8 +129,11 @@ decisions, rules, or an architecture, off at Quick; always on when the user asks
 - **ITERATE** — the refined file seeds the next round, which researches only the open gaps. Stop when it
   is clean, when a round changes nothing important, or at the cap — and say which.
 
-**No neuralese:** everything passed between stages, agents, or rounds is written in plain, readable
-language — no hidden state, no private shorthand. A validator cannot challenge what it cannot read.
+**Neuralese, small version (NZ1 notes):** subagent workers hand rows to the lead in a compact, documented
+shorthand, and `scripts/neuralese.py` expands it into plain `ledger.json` before anything is verified. It is
+text, not real model-internal neuralese. Everywhere else — ledger, `knowledge.md`, briefs, report — use
+plain, readable language: a validator cannot challenge what it cannot read. See the playbook's "Worker
+handoff".
 
 ## Stop conditions — know when you're done (or stuck)
 
@@ -245,4 +248,6 @@ does.
   `knowledge.md` format, validator brief, no-neuralese rule, and exit conditions.
 - `references/evidence-standards.md` — per-domain evidence ladders, high-stakes handling, known limitations.
 - `references/report-template.md` — the required report structure with a worked example.
+- `scripts/neuralese.py` — worker handoff notes: `legend` (paste into the worker brief), `decode` (notes →
+  ledger rows), `check` (lossless round trip + size). Tests: `scripts/test_neuralese.py`.
 - `scripts/verify_citations.py` — mechanical report ↔ ledger consistency check (run before you ship).

@@ -64,15 +64,18 @@ Write `<rundir>/knowledge.md` from ledger rows that finished stage 4. Never dist
 - Omit an empty section rather than padding it. A purely factual topic may have no Architecture.
 - **Dropped on purpose** is what makes lost nuance checkable. Without it, a cut is invisible.
 
-### No neuralese — readable words only
+### Shorthand on the wire, plain words in the files
 
-*Neuralese* means reasoning held in a model's internal number vectors instead of human language. This
-pipeline cannot see or control a model's internals, so the rule governs what is **passed on**:
+*Neuralese* means reasoning held in a model's internal number vectors instead of human language. A skill
+cannot produce or read that. What this pipeline has is a small stand-in, **NZ1 notes**: a documented
+shorthand workers use to hand rows to the lead (playbook, "Worker handoff"). The boundary is strict:
 
-- Everything carried between stages, agents, or rounds is plain language in a file. If it is not written
-  in `knowledge.md` or `ledger.json`, the next round does not know it.
-- No private shorthand either: no undefined abbreviations, symbols, or labels coined mid-run. Compress by
-  cutting ideas that don't matter, not by encoding the ones that do.
+- NZ1 is allowed only from worker to lead, and only because `scripts/neuralese.py` expands it back to the
+  full row with nothing lost. It is expanded **before** VERIFY, so no check ever runs on shorthand.
+- `ledger.json`, `knowledge.md`, the shared brief, and the report are plain language. If something is not
+  written in `knowledge.md` or `ledger.json`, the next round does not know it.
+- No other shorthand: no undefined abbreviations, symbols, or labels coined mid-run. Compress knowledge
+  by cutting ideas that don't matter, not by encoding the ones that do.
 - **Cold-reader test:** someone who saw none of the run can read an entry and restate it correctly.
 
 *Why:* a validator can only challenge what it can read. An unreadable distillate passes by default.

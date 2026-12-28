@@ -109,7 +109,34 @@ UNSUPPORTED and changes nothing. Add one line to every row:
   adversarial: refuter=<finding|UNSUPPORTED>; method=<...>; provenance=<...>
 Flag explicitly: claims you could NOT verify; where sources disagree; and the difference between
 "not found in what I searched" and "does not exist". Do not write a report — just the ledger rows.
+Write the rows to <rundir>/findings/<thread>.nz in NZ1 notes, format below. Reply with only the path, plus
+the flags above in plain words.
+<paste the output of: python3 <skill-dir>/scripts/neuralese.py legend>
 ```
+
+### Worker handoff — NZ1 notes ("small neuralese")
+
+Workers hand over rows in a compact shorthand; a script, not a model, expands it into `ledger.json`:
+
+```
+worker ──► findings/<thread>.nz ──► neuralese.py decode ──► ledger.json (plain) ──► VERIFY
+```
+
+```bash
+python3 <skill-dir>/scripts/neuralese.py decode <rundir>/findings/*.nz --into <rundir>/ledger.json
+```
+
+- **What it buys:** the lead does not retype rows into JSON, and bad rows are stopped at the door. `decode`
+  rejects a row with no claim, passage, or URL, and a worker row marked `verified`. It never moves an
+  existing row id, and it skips a row whose URL and claim are already in the ledger.
+- **What it does not buy:** much smaller text. Over 18 past ledgers (1,417 rows) the notes were about 2%
+  smaller than plain labels, by a non-Claude tokenizer. Do not shorten quotes or claims to chase more.
+- **Decode each notes file once.** In later rounds pass only the new files: if a claim was reworded in the
+  ledger since, decoding its old notes again would add it back as a new row.
+- **It checks form, not truth.** A decoded row still goes through VERIFY like any other.
+- **If `decode` fails,** it names the file and the line or claim. Fix a formatting slip yourself; send
+  missing content back to the worker. If a worker fails twice, take its rows in the long form above.
+- **Skip it** when there are no subagents (Quick tier) or no Python: write `ledger.json` directly.
 
 **The worker sweep is a pre-filter, not verification — three rules keep it from impersonating one.** A
 worker adversarialising its own findings is correlated by construction: it re-attacks the claim it just
@@ -123,8 +150,8 @@ chose to report, using the searches it already ran. So:
 3. **A clean self-sweep does not skip VERIFY.** Load-bearing rows still get the lead's pass. The sweep's
    real job is keeping junk out of the ledger, which is cheapest at the point of entry.
 
-Merge all workers' rows into the run's `ledger.json` (schema in the next section). Save each thread's raw
-notes to `findings/<thread>.md`, mark the thread `done` in the checkpoint, and note any re-scoping a
+Decode all workers' notes into the run's `ledger.json` (schema in the next section). Save any other raw
+notes for a thread to `findings/<thread>.md`, mark the thread `done` in the checkpoint, and note any re-scoping a
 worker surfaced.
 
 ### Claim-ledger format (`ledger.json` in the run dir)
