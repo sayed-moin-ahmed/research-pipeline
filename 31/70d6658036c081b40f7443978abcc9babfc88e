@@ -1,0 +1,27 @@
+references/playbook.md
+  s_f770e4996e08bf::t_404672592d4336 130-131
+scripts/test_neuralese.py
+  s_f770e4996e08bf::t_b9c5e43587750f 48-50
+  s_f770e4996e08bf::t_4db4e6b4fce8d2 52-56
+scripts/neuralese.py
+  s_f770e4996e08bf::t_7233b7ad45ceea 217,219-226
+  s_f770e4996e08bf::t_4ec521f7d89618 75
+  s_f770e4996e08bf::t_63e4245f4dd754 47
+  s_f770e4996e08bf::t_57cd3ee90e9416 56-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3170d6658036c081b40f7443978abcc9babfc88e",
+  "prompts": {},
+  "sessions": {
+    "s_f770e4996e08bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7bb9d5b5-738d-4d5e-89c4-a34988916943",
+        "model": "unknown"
+      },
+      "human_author": "sayed <sayed.moin.85@gmail.com>"
+    }
+  }
+}
