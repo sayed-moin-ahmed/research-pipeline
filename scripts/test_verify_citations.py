@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Run: python3 scripts/test_verify_citations.py"""
+import contextlib
+import io
 import json
 import os
-import subprocess
-import sys
 import tempfile
 import unittest
+from unittest import mock
 
-SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "verify_citations.py")
+import verify_citations as vc
+
 URL = "https://example.org/a"
 PAGE = "<p>Of the <b>192</b> issues, 36 came from a slow\nlist &mdash; it\u2019s common.</p>"
 QUOTE = "Of the 192 issues, 36 came from a slow list"
@@ -21,9 +23,13 @@ class Check(unittest.TestCase):
                                ("l.json", json.dumps([{"id": 1, "url": URL, "passage": QUOTE, **row}]))):
                 with open(f"{d}/{path}", "w", encoding="utf-8") as f:
                     f.write(text)
-            cmd = [sys.executable, SCRIPT, "--report", f"{d}/r.md", "--ledger", f"{d}/l.json"]
-            p = subprocess.run(cmd + (["--raw", f"{d}/raw"] if raw else []), capture_output=True, text=True)
-            return p.returncode, p.stdout + p.stderr
+            argv = ["verify_citations.py", "--report", f"{d}/r.md", "--ledger", f"{d}/l.json"]
+            argv += ["--raw", f"{d}/raw"] if raw else []
+            out = io.StringIO()
+            with mock.patch("sys.argv", argv), contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                with self.assertRaises(SystemExit) as end:
+                    vc.main()
+            return end.exception.code, out.getvalue()
 
     def test_clean_run_passes(self):
         code, out = self.run_it()
@@ -61,6 +67,27 @@ class Check(unittest.TestCase):
                 self.assertNotIn("not found", self.run_it(**row)[1])
         saved = json.dumps({"content": "<p>Of the 192 issues, 36 came from a slow list</p>"}).replace("<", "\\u003c")
         self.assertEqual(self.run_it(page=saved, name="a.json")[0], 0)
+
+    def test_malformed_quote_fields_fail(self):
+        for row in ({"passage": ["a list"]}, {"passage": {"x": 1}}, {"q2": 7}, {"quote2": None},
+                    {"extra_quotes": "text"}, {"extra_quotes": {"quote": "x"}}, {"extra_quotes": ["text"]},
+                    {"extra_quotes": [{"quote": 5}]}, {"extra_quotes": [{"raw": "raw/a.html"}]}):
+            for raw in (True, False):
+                with self.subTest(row=row, raw=raw):
+                    self.assertEqual(self.run_it(raw=raw, **row)[0], 2)
+
+    def test_numbers_keep_their_meaning(self):
+        text = "the average change for this group was {} points"
+        for page, quote in (("3.5", "35"), ("35", "3.5"), ("-5", "5"), ("5", "-5"), ("192", "92"), ("5%", "5"),
+                            ("5", "5%"), ("3 5", "35"), ("3.55", "3.5"), ("1,234", "1.234")):
+            with self.subTest(page=page, quote=quote):
+                self.assertEqual(self.run_it(page=text.format(page), passage=text.format(quote))[0], 2)
+        for page, quote in (("1,234", "1234"), ("5 %", "5%"), ("\u22125", "-5"), ("3.5", "3.5")):
+            with self.subTest(page=page, quote=quote):
+                self.assertEqual(self.run_it(page=text.format(page), passage=text.format(quote))[0], 0)
+        for page, quote in (("a total of 192 issues here", "92 issues here"), ("it rose by exactly 3.55", "it rose by exactly 3.5")):
+            with self.subTest(page=page, quote=quote):
+                self.assertEqual(self.run_it(page=page, passage=quote)[0], 2)
 
     def test_short_quote_must_name_its_page(self):
         self.assertIn("too short", self.run_it(q2="36 came")[1])

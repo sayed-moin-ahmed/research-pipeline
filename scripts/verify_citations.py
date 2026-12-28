@@ -38,6 +38,10 @@ from difflib import SequenceMatcher
 
 URL_RE = re.compile(r'https?://[^\s)\]<>"]+')
 NUMBER_RE = re.compile(r'(?<![\w.])\d[\d,]*(?:\.\d+)?')
+QUOTE_KEY = re.compile(r"passage|(?:q|quote)\d*")
+# Marks that survive squash(), so that 3.5, -5, 5% and "3 5" stay different from 35 and 5.
+POINT, MINUS, PERCENT, GAP = "\ue000\ue001\ue002\ue003"
+TOKEN_RE = re.compile(f"{MINUS}?\\d+(?:{POINT}\\d+)*{PERCENT}?")
 SHORT = 12  # a shorter quote matches by accident, so it must name its page
 NEAR = 0.9
 
@@ -73,17 +77,51 @@ def http_ok(url, timeout):
 
 def quotes(row):
     """[(field, text, page or None)] for every stored quote of a row."""
-    found = [(k, row[k], None) for k in row
-             if (k == "passage" or re.fullmatch(r"(?:q|quote)\d*", k)) and isinstance(row[k], str)]
-    for extra in row.get("extra_quotes") or []:
+    found = [(k, row[k], None) for k in row if QUOTE_KEY.fullmatch(k) and isinstance(row[k], str)]
+    extras = row.get("extra_quotes")
+    for extra in extras if isinstance(extras, list) else []:
         if isinstance(extra, dict) and isinstance(extra.get("quote"), str):
             found.append(("extra_quotes", extra["quote"], extra.get("raw")))
     return found
 
 
+def bad_shapes(ledger):
+    """Quote fields of the wrong type. quotes() cannot read them, so they must fail, not vanish."""
+    problems = []
+    for row in ledger:
+        label = f"row {row.get('id', '?')}"
+        problems += [f"{label}: {k} must be text" for k in row
+                     if QUOTE_KEY.fullmatch(k) and not isinstance(row[k], str)]
+        extras = row.get("extra_quotes", [])
+        if not isinstance(extras, list):
+            problems.append(f"{label}: extra_quotes must be a list")
+        elif not all(isinstance(e, dict) and isinstance(e.get("quote"), str) for e in extras):
+            problems.append(f"{label}: every extra_quotes entry needs a text 'quote'")
+    return problems
+
+
 def squash(text):
-    """Letters and digits only, so line breaks, curly quotes and spacing cannot hide a match."""
-    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
+    """Letters and numbers only, so line breaks, curly quotes and spacing cannot hide a match."""
+    text = unicodedata.normalize("NFKC", text).casefold()
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text)
+    text = re.sub(r"(?<=\d)\.(?=\d)", POINT, text)
+    text = re.sub(r"(?<![\w)\]])(?<!\d )[-\u2212](?=\.?\d)", MINUS, text)
+    text = re.sub(r"(?<=\d)\s*%", PERCENT, text)
+    text = re.sub(rf"(?<=[\d{PERCENT}])[^\w{POINT}{MINUS}{PERCENT}]+(?=[\d{MINUS}])", GAP, text)
+    return re.sub(rf"[^\w{POINT}{MINUS}{PERCENT}{GAP}]|_", "", text)
+
+
+def contains(piece, text):
+    """True if text holds piece without cutting a number in half at either end."""
+    at = text.find(piece)
+    while at >= 0:
+        before, after = text[at - 1:at], text[at + len(piece):at + len(piece) + 1]
+        cut_left = piece[0].isdigit() and before and (before.isdigit() or before in POINT + MINUS)
+        cut_right = piece[-1].isdigit() and after and (after.isdigit() or after in POINT + PERCENT)
+        if not cut_left and not cut_right:
+            return True
+        at = text.find(piece, at + 1)
+    return False
 
 
 def page_texts(path):
@@ -119,14 +157,16 @@ def load_pages(folder):
 
 def nearness(piece, texts):
     """Best similarity of a piece to a stretch of the pages that holds the same numbers."""
-    best, digits = 0.0, set(re.findall(r"\d+", piece))
+    best, wanted = 0.0, set(TOKEN_RE.findall(piece))
     for start in range(0, max(len(piece) - 11, 1), max(len(piece) // 12, 1)):
         chunk = piece[start:start + 12]
         for text in texts:
             at = text.find(chunk)
             if at >= 0:
-                window = text[max(at - start, 0):at - start + len(piece)]
-                if digits <= set(re.findall(r"\d+", window)):  # a changed number is never a near match
+                low, high = max(at - start, 0), at - start + len(piece)
+                window = text[low:high]
+                whole = {m.group() for m in TOKEN_RE.finditer(text, max(low - 20, 0), high + 20)}
+                if wanted <= whole:  # a changed number is never a near match
                     best = max(best, SequenceMatcher(None, piece, window, autojunk=False).ratio())
     return best
 
@@ -152,7 +192,7 @@ def check_quotes(ledger, pages, ledger_dir):
             if page is None and max(map(len, pieces)) < SHORT:
                 notes.append(f"quote too short to check without naming its page: {label}")
                 continue
-            missing = [p for p in pieces if not any(p in t for t in texts)]
+            missing = [p for p in pieces if not any(contains(p, t) for t in texts)]
             if not missing:
                 continue
             if all(len(p) >= SHORT and nearness(p, texts) >= NEAR for p in missing):
@@ -220,7 +260,7 @@ def main():
         if u:
             by_url.setdefault(u, []).append(row)
 
-    problems, notes = [], []
+    problems, notes = bad_shapes(ledger), []
     rurls = report_urls(text)
     if not rurls:
         problems.append("report contains no cited URLs at all")
@@ -230,7 +270,7 @@ def main():
             problems.append(f"malformed URL cited: {u}")
         elif u not in by_url:
             problems.append(f"cited URL not in ledger (possible fabrication): {u}")
-        elif not any(str(r.get("passage") or "").strip() for r in by_url[u]):
+        elif not any(isinstance(r.get("passage"), str) and r["passage"].strip() for r in by_url[u]):
             problems.append(f"cited URL has empty ledger passage (no real evidence): {u}")
 
     if a.raw:
