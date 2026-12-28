@@ -134,6 +134,8 @@ python3 <skill-dir>/scripts/neuralese.py decode <rundir>/findings/*.nz --into <r
   smaller than plain labels, by a non-Claude tokenizer. Do not shorten quotes or claims to chase more.
 - **Decode each notes file once.** In later rounds pass only the new files: if a claim was reworded in the
   ledger since, decoding its old notes again would add it back as a new row.
+- **Two harmless slips are read as meant:** a reason after a rating (`c ~h on price, ~m on fit`) and plain
+  text without quote marks in a `+name` line. Anything else out of format is still rejected.
 - **It checks form, not truth.** A decoded row still goes through VERIFY like any other.
 - **If `decode` fails,** it names the file and the line or claim. Fix a formatting slip yourself; send
   missing content back to the worker. If a worker fails twice, take its rows in the long form above.
@@ -174,8 +176,24 @@ full-text evidence. This is the field the subagent brief's "FLAG which path prod
 
 `adversarial.by` records **who** ran the sweep (`worker` or `lead`) — that field is what makes the echo
 rule enforceable: two objections with the same persona key and different `by` values are one finding, not
-two. `status` starts as the worker's estimate and is finalized in VERIFY. `verify_citations.py` reads this file
-to check the report cites only real ledger rows with non-empty passages.
+two. `status` starts as the worker's estimate and is finalized in VERIFY.
+
+**Whenever VERIFY changes a number or a claim, store the quote behind it in the same edit.** Add
+`"extra_quotes": [{"quote": "...", "raw": "raw/page.html"}]` to the row, with the path relative to the ledger.
+For a figure you worked out yourself, add `"computed": "36 of 192 is 19%"`.
+
+**Save every page you quote to `<rundir>/raw/`**, then check the report before you ship it:
+
+```bash
+python3 <skill-dir>/scripts/verify_citations.py --report <report.md> --ledger <rundir>/ledger.json --raw <rundir>/raw
+```
+
+- **FAIL:** a cited URL has no ledger row or no passage, or a stored quote is not in the saved pages.
+- **CHECK:** a number on a cited line is in no stored quote of the sources cited there, or a quote matched
+  only nearly. Look at each one: store the quote, record the sum, or soften the sentence. Numbers about
+  something else on that line (a year, "14-week plan") are fine. One-digit counts are not listed.
+- Without `--raw` the quotes are not checked, and the output says so. A quote match shows the words are on
+  the page, not that they support the claim; VERIFY still decides that.
 
 ### Fetch tooling — WebFetch is the default, firecrawl is the escalation
 

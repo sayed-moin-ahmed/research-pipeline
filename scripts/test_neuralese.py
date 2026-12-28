@@ -48,10 +48,19 @@ class Merge(unittest.TestCase):
     def test_origin_is_stamped(self):
         self.assertEqual(nz.merge([], [("w", note())])[0][0]["adversarial"], {"by": "worker"})
 
+    def test_harmless_slips_are_read(self):
+        row = nz.merge([], [("w", note('c ~h on price, ~m on "fit"', "+q2 The course uses Python.",
+                                       "+edition 2nd edition", "+year 2020"))])[0][0]
+        self.assertEqual(row["confidence"], 'high on price, medium on "fit"')
+        self.assertEqual((row["q2"], row["edition"], row["year"]),
+                         ("The course uses Python.", "2nd edition", 2020))
+
     def test_bad_notes_are_rejected(self):
         bad = {"worker verified": note(status="~v"), "case dodge": note(status="Verified"),
                "space dodge": note(status="verified "), "json dodge": note('+status ["verified"]'),
-               "override dodge": note('+status "verified"'), "posing as lead": note("xb ~l"),
+               "override dodge": note('+status "verified"'), "unquoted dodge": note("+status verified"),
+               "unquoted lead": note("+adversarial lead"), "unknown value + reason": note("c ~q because"),
+               "status + reason": note(status="~1 mostly"), "half-open quote": note('+k "half'), "posing as lead": note("xb ~l"),
                "sweep not a dict": note('+adversarial "lead"'), "list as url": note('+url ["x"]'),
                "unknown code": note("zz hi"),
                "unknown value": note("c ~q"), "repeated field": note("t again"),

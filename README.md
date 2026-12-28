@@ -22,7 +22,7 @@ Every serious research system (Anthropic's multi-agent Research, Google Deep Res
 | `references/evidence-standards.md` | Per-domain evidence ladders, high-stakes handling, known limitations |
 | `references/report-template.md` | The cited-report structure |
 | `scripts/checkpoint.py` | Self-describing resume state (`state.json`) |
-| `scripts/verify_citations.py` | Mechanical report ↔ ledger consistency gate (anti "citation theater") |
+| `scripts/verify_citations.py` | Mechanical report ↔ ledger ↔ saved-page gate: URLs, stored quotes, numbers (anti "citation theater") |
 
 ## Key ideas
 

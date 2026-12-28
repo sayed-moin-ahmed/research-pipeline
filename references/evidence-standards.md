@@ -37,8 +37,8 @@ Being honest about the boundary is part of trustworthiness. This skill is an LLM
 deterministic data pipeline, so it deliberately does **not**:
 
 - **Cryptographically prove a citation was fetched.** `verify_citations.py` checks report ↔ ledger
-  consistency (every citation maps to a ledger row with a real passage); it cannot see the original
-  HTTP calls. The passage-in-ledger discipline is the mitigation, not a guarantee.
+  consistency (every citation maps to a ledger row with a real passage) and, with `--raw`, that each
+  stored quote is in a saved page; it cannot see the original HTTP calls. The passage-in-ledger discipline is the mitigation, not a guarantee.
 - **Guarantee search coverage.** Fan-out reduces but does not eliminate search-engine bias, English-
   language bias, and popularity bias. Disclose the source restrictions you applied as a limitation.
 - **Extract non-web evidence robustly.** PDFs, datasets, court records, patents, images, and archived

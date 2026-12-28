@@ -51,14 +51,14 @@ Return your rows as NZ1 notes, not prose. First line: NZ1. Then one "<code> <val
 S1 <url>    a source; put fields shared by all its claims under it (dp dd dr i f)
 C1 S1       a claim from source S1; put its own fields under it
 t claim, one sentence | q exact quote from the page | i who produced it (vendor/funded/syndicated?)
-dp published | dd data period | dr retrieved | c confidence: ~h ~m ~l, or words if you need a reason
+dp published | dd data period | dr retrieved | c confidence: ~h ~m ~l; a reason may follow (c ~m small sample)
 s status: ~1 single-source ~x contested ~u unverified (only the lead may set verified)
 f fetched by: ~w webfetch ~fs firecrawl-scrape ~fp firecrawl-parse ~rp read-paper ~a abstract-only,
   or the tool's name in words (curl)
 xr refuter | xm methodologist | xp provenance auditor: your own sweep of this claim. Write the finding, or
   what you checked if nothing contradicts it. ~u here means UNSUPPORTED: a doubt with no evidence
 Undated living docs: leave dp out, add +version "<version>". Two versions of one page are one source.
-+name <json>  any other field
++name <json>  any other field. Put text in double quotes: +version "2nd edition"
 Compress the labels, never the content: t, q, i and x* stay full plain sentences. Keep q verbatim, on one
 line; write a line break as \\n and a backslash as \\\\. Invent no new codes.
 Example:
@@ -144,11 +144,17 @@ def put(row, code, value, where):
         try:
             row[code[1:]] = json.loads(value)
         except ValueError as e:
-            raise NoteError(f"{where}: {code} needs a JSON value ({e})")
+            # Forgotten quote marks around plain text are harmless: keep the text as it is. Anything that
+            # starts like JSON ({ [ " -) is broken JSON, and guessing at it could change its meaning.
+            if not value[:1].isalnum():
+                raise NoteError(f"{where}: {code} needs a JSON value ({e})")
+            row[code[1:]] = value
         return
     if code not in FIELDS:
         raise NoteError(f"{where}: unknown code '{code}'")
-    if value.startswith("~"):
+    if code == "c" and re.match(r"~[hml]\s+\S", value):  # "~h on price, ~m on fit": a rating plus its reason
+        value = re.sub(r"~([hml])\b", lambda m: VALUES["c"][m.group(1)], value)
+    elif value.startswith("~"):
         full = VALUES.get(code, {}).get(value[1:])
         if full is None:
             raise NoteError(f"{where}: '{value}' is not a known value for '{code}'")

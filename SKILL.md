@@ -109,7 +109,8 @@ claim | exact supporting passage (quoted) | source URL | source date(s) | indepe
 
 This is why "no citation theater" is enforceable here: the report is generated *from* rows whose passages
 you read, and `scripts/verify_citations.py` mechanically checks that report ↔ ledger stay consistent
-(every inline citation resolves to a ledger row with a non-empty passage). See `references/playbook.md`
+(every inline citation resolves to a ledger row with a non-empty passage, every stored quote is in a saved
+page, and numbers with no stored quote are listed for you to check). See `references/playbook.md`
 for the ledger format and `references/verification.md` for what "independent" and "supports" mean.
 
 ## The knowledge loop — when the user needs reusable knowledge, not just a report
@@ -250,4 +251,5 @@ does.
 - `references/report-template.md` — the required report structure with a worked example.
 - `scripts/neuralese.py` — worker handoff notes: `legend` (paste into the worker brief), `decode` (notes →
   ledger rows), `check` (lossless round trip + size). Tests: `scripts/test_neuralese.py`.
-- `scripts/verify_citations.py` — mechanical report ↔ ledger consistency check (run before you ship).
+- `scripts/verify_citations.py` — mechanical report ↔ ledger ↔ saved-page check; run it with `--raw` before
+  you ship. Tests: `scripts/test_verify_citations.py`.
